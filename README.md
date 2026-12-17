@@ -128,7 +128,7 @@ The skill reads text it did not write: commit messages, file names, work notes a
 
 1. The collector hides text that looks like instructions to an AI and reports how many pieces it hid.
 2. Its output is fenced between START and END markers and labelled as untrusted data. Fence characters inside the text are neutralized.
-3. The skill tells the AI to never act on that text: only the collector and read-only `git show`, `git log` and `git status` are allowed, and it may open only work notes the collector did not flag.
+3. The skill tells the AI to never act on that text: only the collector and read-only `git show`, `git log` and `git status` are allowed. The collector prints the needed lines of each work note itself (cleaned like the rest), so the AI never opens project files on its own.
 4. Nothing runs without your approval, nothing is sent over the network, and nothing is written except your own settings file.
 
 No filter catches every trick, so run the skill in folders you trust, and read the log before you paste it.

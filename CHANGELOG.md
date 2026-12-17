@@ -2,6 +2,10 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.1.1
+
+- The collector prints the lines of each work note that belong to the date (the whole note when its name has the date, else the sections with the date in their heading, else the last lines). The AI no longer opens note files itself, so all reading goes through the one command you allow. Note lines are cleaned like commits: secrets and hidden words removed, instruction-like lines hidden. Limits: 80 lines per note, 300 in total.
+
 ## 1.1.0
 
 Security update for the Snyk W011 warning (third-party content exposure, indirect prompt injection).

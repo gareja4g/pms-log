@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 
 export const PRESETS = ['generic', 'jira', 'zoho', 'clickup', 'clockify', 'custom'];
 export const HOURS_STYLES = ['1h 30m', '1:30', '1.5', '1d 2h 30m'];
