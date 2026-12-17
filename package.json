@@ -1,0 +1,15 @@
+{
+  "name": "pms-log",
+  "private": true,
+  "description": "Agent skills that turn your work into copy-ready time-tracker logs.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node tools/validate.mjs",
+    "check": "node tools/validate.mjs && node --test"
+  }
+}

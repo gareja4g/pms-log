@@ -1,0 +1,13 @@
+{
+  "name": "pms-log",
+  "owner": {
+    "name": "pms-log maintainers"
+  },
+  "plugins": [
+    {
+      "name": "pms-log",
+      "source": "./",
+      "description": "Daily work logs from git, work records and Claude Code sessions, ready to paste into your time tracker."
+    }
+  ]
+}

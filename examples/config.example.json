@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/gareja4g/pms-log/main/skills/pms-log/config.schema.json",
+  "tool": {
+    "preset": "custom",
+    "name": "Acme PMS",
+    "fields": ["Task", "Project", "Date", "Hours", "Billable"],
+    "hoursStyle": "1h 30m",
+    "notesStyle": "plain"
+  },
+  "formats": {
+    "default": ["entry", "short"],
+    "enabled": ["entry", "short", "standup", "client", "csv", "detail", "weekly"]
+  },
+  "hours": {
+    "roundToMinutes": 15,
+    "maxGapMinutes": 60,
+    "previousDayUntilHour": 4,
+    "billableDefault": null
+  },
+  "language": "English",
+  "customInstructions": "Start each entry with the ticket ID when there is one.",
+  "sources": {
+    "workRecordDirs": ["docs/work-records", "work-records"]
+  },
+  "privacy": {
+    "hideTerms": ["Project Falcon"]
+  }
+}

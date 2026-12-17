@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pms-log settings",
+  "description": "Settings for the pms-log skill. Put user settings in ~/.config/pms-log/config.json and project settings in .pms-log.json. Every key is optional.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preset": { "enum": ["generic", "jira", "zoho", "clickup", "clockify", "custom"], "default": "generic", "description": "Which time-tracking tool the main log is shaped for." },
+        "name": { "type": "string", "maxLength": 60, "description": "Name of your tool, shown in the log, for example \"Acme PMS\"." },
+        "fields": { "type": "array", "maxItems": 15, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "description": "Field names of your time form, in order. Used with preset \"custom\", or to override a preset." },
+        "hoursStyle": { "enum": ["", "1h 30m", "1:30", "1.5", "1d 2h 30m"], "description": "How hours are written. Empty means the preset's style." },
+        "notesStyle": { "enum": ["", "plain", "markdown"], "description": "plain: no ** or # signs (best for rich text boxes). Empty means the preset's style." }
+      }
+    },
+    "formats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": { "type": "array", "maxItems": 6, "items": { "type": "string" }, "default": ["entry"], "description": "Formats shown when no format is asked for." },
+        "enabled": { "type": "array", "maxItems": 30, "items": { "type": "string" }, "description": "Formats included in \"all\". Can include your template names." }
+      }
+    },
+    "hours": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "roundToMinutes": { "enum": [1, 5, 6, 10, 15, 30, 60], "default": 15 },
+        "maxGapMinutes": { "type": "integer", "minimum": 5, "maximum": 240, "default": 60, "description": "A longer gap between activities counts as a break in the estimate." },
+        "previousDayUntilHour": { "type": "integer", "minimum": 0, "maximum": 12, "default": 4, "description": "Work before this hour may belong to the previous day; you are asked. 0 turns the question off." },
+        "billableDefault": { "type": ["boolean", "null"], "default": null, "description": "null means always ask." }
+      }
+    },
+    "language": { "type": "string", "maxLength": 40, "default": "English", "description": "Language of the logs." },
+    "customInstructions": { "type": "string", "maxLength": 1000, "description": "Your own writing preferences, for example \"Always start with the ticket ID\". They shape the text only." },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workRecordDirs": { "type": "array", "maxItems": 10, "items": { "type": "string", "maxLength": 200 }, "default": ["docs/work-records", "work-records"], "description": "Folders, relative to the project, that hold work notes." }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hideTerms": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1, "maxLength": 100 }, "description": "Words or names replaced with [hidden], for example client code names." }
+      }
+    }
+  }
+}
