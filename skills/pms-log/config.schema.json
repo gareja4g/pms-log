@@ -48,7 +48,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "hideTerms": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1, "maxLength": 100 }, "description": "Words or names replaced with [hidden], for example client code names." }
+        "hideTerms": { "type": "array", "maxItems": 100, "items": { "type": "string", "minLength": 1, "maxLength": 100 }, "description": "Words or names replaced with [hidden], for example client code names. Words from a project file are always added." },
+        "readChatHistory": { "type": "boolean", "description": "Read Claude Code chat history for the folder. A project file can only turn it off." },
+        "useProjectSettings": { "type": "boolean", "description": "Use .pms-log.json and templates from repositories. Only allowed in the user file, because repository text could try to steer the AI." }
       }
     }
   }

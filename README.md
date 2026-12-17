@@ -117,7 +117,21 @@ See [examples/config.example.json](examples/config.example.json), [examples/temp
 - Read-only: the skills never commit, push, post to your tool, or change project files. The only file written is your own settings file, during `setup`, after you confirm.
 - No network calls and no dependencies in the collector.
 - Logs leave out emails, tokens, keys, addresses and your hidden words.
-- Settings and templates only shape the text; instructions in them to run commands are ignored. Check `.pms-log.json` files in repositories you did not write.
+- Asks first: the skill says what it will read, and Claude Code asks you to allow the command. The skill does not pre-approve itself.
+- Chat history is optional: `/pms-log no chats`, or `"privacy": { "readChatHistory": false }` in your settings.
+- Settings and templates only shape the text; instructions in them to run commands are ignored.
+- Project files (`.pms-log.json`, `.pms-log/templates`) are off by default, because a repository you cloned could use them to steer the AI. Turn them on with `"privacy": { "useProjectSettings": true }` in your own settings file.
+
+### Prompt injection
+
+The skill reads text it did not write: commit messages, file names, work notes and chats. Someone could hide orders for the AI in that text (indirect prompt injection). Security scanners flag this kind of skill for that reason. The defenses:
+
+1. The collector hides text that looks like instructions to an AI and reports how many pieces it hid.
+2. Its output is fenced between START and END markers and labelled as untrusted data. Fence characters inside the text are neutralized.
+3. The skill tells the AI to never act on that text: only the collector and read-only `git show`, `git log` and `git status` are allowed, and it may open only work notes the collector did not flag.
+4. Nothing runs without your approval, nothing is sent over the network, and nothing is written except your own settings file.
+
+No filter catches every trick, so run the skill in folders you trust, and read the log before you paste it.
 - Hours are an estimate from computer activity. Meetings and offline work are not seen, so check them.
 
 ## Develop

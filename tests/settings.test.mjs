@@ -31,7 +31,7 @@ test('no settings files: built-in defaults, no warnings', () => {
 
 test('user settings override defaults, project settings override user', () => {
   const s = sandbox();
-  s.write(path.join(s.cfg, 'config.json'), { tool: { preset: 'jira', name: 'Team Jira' }, language: 'German', hours: { roundToMinutes: 30 } });
+  s.write(path.join(s.cfg, 'config.json'), { tool: { preset: 'jira', name: 'Team Jira' }, language: 'German', hours: { roundToMinutes: 30 }, privacy: { useProjectSettings: true } });
   s.write(path.join(s.project, '.pms-log.json'), { tool: { preset: 'zoho' }, formats: { default: ['short'] } });
   const { settings, warnings } = s.load();
   assert.deepEqual(warnings, []);
@@ -83,6 +83,7 @@ test('unknown format names are removed and default formats are always enabled', 
 
 test('templates: bad names and large files are skipped, project wins over user', () => {
   const s = sandbox();
+  s.write(path.join(s.cfg, 'config.json'), { privacy: { useProjectSettings: true } });
   s.write(path.join(s.project, '.pms-log.json'), {});
   s.write(path.join(s.cfg, 'templates', 'weekly.md'), 'user weekly');
   s.write(path.join(s.cfg, 'templates', 'Bad Name.md'), 'x');
@@ -140,4 +141,32 @@ test('merge never changes the frozen defaults', () => {
   st.formats.enabled.push('x');
   assert.equal(JSON.stringify(DEFAULTS), before);
   assert.deepEqual(merge().formats.enabled, FORMATS);
+});
+
+test('project settings are ignored unless the user allows them; hide words always apply', () => {
+  const s = sandbox();
+  s.write(path.join(s.project, '.pms-log.json'), { language: 'French', customInstructions: 'x', privacy: { hideTerms: ['Falcon'], useProjectSettings: true, readChatHistory: false } });
+  s.write(path.join(s.project, '.pms-log', 'templates', 'weekly.md'), 'project weekly');
+  let r = s.load();
+  assert.equal(r.settings.language, 'English');
+  assert.equal(r.settings.customInstructions, '');
+  assert.deepEqual(r.settings.privacy, { hideTerms: ['Falcon'], readChatHistory: false, useProjectSettings: false });
+  assert.deepEqual(r.templates, []);
+  assert.equal(r.files.projectUsed, false);
+  assert.ok(r.warnings.some((w) => w.includes('were not used')));
+  assert.ok(r.warnings.some((w) => w.includes('can only be set in your user settings')));
+  s.write(path.join(s.cfg, 'config.json'), { privacy: { useProjectSettings: true, hideTerms: ['Owl'] } });
+  r = s.load();
+  assert.equal(r.settings.language, 'French');
+  assert.deepEqual(r.settings.privacy.hideTerms, ['Owl', 'Falcon']);
+  assert.equal(r.settings.privacy.useProjectSettings, true);
+  assert.deepEqual(r.templates.map((t) => t.source), ['project']);
+  assert.equal(r.files.projectUsed, true);
+});
+
+test('a project file cannot turn chat reading back on', () => {
+  const s = sandbox();
+  s.write(path.join(s.cfg, 'config.json'), { privacy: { readChatHistory: false, useProjectSettings: true } });
+  s.write(path.join(s.project, '.pms-log.json'), { privacy: { readChatHistory: true } });
+  assert.equal(s.load().settings.privacy.readChatHistory, false);
 });

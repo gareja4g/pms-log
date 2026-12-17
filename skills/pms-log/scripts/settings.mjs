@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 export const PRESETS = ['generic', 'jira', 'zoho', 'clickup', 'clockify', 'custom'];
 export const HOURS_STYLES = ['1h 30m', '1:30', '1.5', '1d 2h 30m'];
@@ -23,7 +23,7 @@ export const DEFAULTS = Object.freeze({
   language: 'English',
   customInstructions: '',
   sources: { workRecordDirs: ['docs/work-records', 'work-records'] },
-  privacy: { hideTerms: [] },
+  privacy: { hideTerms: [], readChatHistory: true, useProjectSettings: false },
 });
 
 // Each rule returns the clean value, or undefined with a warning.
@@ -60,6 +60,8 @@ const RULES = {
   },
   privacy: {
     hideTerms: [strList(100, 100), 'a list of up to 100 words or names'],
+    readChatHistory: [(v) => (typeof v === 'boolean' ? v : undefined), 'true or false'],
+    useProjectSettings: [(v) => (typeof v === 'boolean' ? v : undefined), 'true or false'],
   },
 };
 
@@ -187,11 +189,26 @@ export function loadSettings({ dir = process.cwd(), env = process.env, home = os
   const user = validate(readJson(userFile, 'user settings', warnings) ?? {}, 'user settings');
   const project = projectFile ? validate(readJson(projectFile, 'project settings', warnings) ?? {}, 'project settings') : { value: {}, warnings: [] };
   warnings.push(...user.warnings, ...project.warnings);
+  // A project file comes from a repository the user may not own, so its text could try to steer the AI.
+  // It is used only when the user's own file allows it. Hide terms and "no chat history" only make the
+  // log safer, so they always apply. A project file can never turn on trust or chat reading by itself.
+  const trusted = user.value.privacy?.useProjectSettings === true;
+  const projectPrivacy = project.value.privacy || {};
+  let projectLayer = {};
+  if (projectFile && trusted) projectLayer = project.value;
+  else if (projectFile && Object.keys(project.value).some((k) => k !== 'privacy')) {
+    warnings.push(`Project settings in ${projectFile} were not used, because they come from the repository. To use them, set "privacy": { "useProjectSettings": true } in your user settings (${userFile}).`);
+  }
+  projectLayer = { ...projectLayer, privacy: {} };
+  if (projectPrivacy.useProjectSettings !== undefined) warnings.push('project settings: "privacy.useProjectSettings" can only be set in your user settings, so it was ignored.');
+  const userPrivacy = merge(user.value).privacy;
+  projectLayer.privacy.hideTerms = [...new Set([...userPrivacy.hideTerms, ...(projectPrivacy.hideTerms || [])])];
+  if (projectPrivacy.readChatHistory === false) projectLayer.privacy.readChatHistory = false;
   const templates = readTemplates([
     { dir: path.join(userDir, 'templates'), source: 'user' },
-    ...(projectFile ? [{ dir: path.join(path.dirname(projectFile), '.pms-log', 'templates'), source: 'project' }] : []),
+    ...(projectFile && trusted ? [{ dir: path.join(path.dirname(projectFile), '.pms-log', 'templates'), source: 'project' }] : []),
   ], warnings);
-  const settings = crossCheck(merge(user.value, project.value), templates.map((t) => t.name), warnings);
+  const settings = crossCheck(merge(user.value, projectLayer), templates.map((t) => t.name), warnings);
   return {
     settings,
     warnings,
@@ -200,6 +217,7 @@ export function loadSettings({ dir = process.cwd(), env = process.env, home = os
       user: fs.existsSync(userFile) ? userFile : null,
       userPath: userFile,
       project: projectFile,
+      projectUsed: Boolean(projectFile && trusted),
     },
   };
 }

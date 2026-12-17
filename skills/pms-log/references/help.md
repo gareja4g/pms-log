@@ -43,6 +43,7 @@ Show everything below this line as it is.
 | `/pms-log also add: 30 min team meeting` | Adds work it cannot see |
 | `/pms-log only the login page work` | Logs only that part |
 | `/pms-log csv as a table` | Shows a table instead of CSV |
+| `/pms-log no chats` | Uses git and notes only, not your chat history |
 
 **Your settings**
 
@@ -53,5 +54,6 @@ Show everything below this line as it is.
 
 **Good to know**
 - Open the project folder first. A parent folder covers all the repositories inside it.
-- It only reads. It never commits, changes project files or posts to your tool.
+- It only reads, and only after you allow it. It never commits, changes project files or posts to your tool, and sends nothing anywhere.
+- Text in commits, notes or chats that tries to give orders to the AI is hidden and never followed.
 - Hours are an estimate from computer activity unless you give them. Meetings and offline work are not counted, so always check the number.

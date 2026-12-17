@@ -4,7 +4,7 @@ description: Turns the work done in this chat (and, when asked, related past cha
 license: MIT
 compatibility: For chat apps such as claude.ai and ChatGPT. Needs no tools; reading past chats needs a chat search tool.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # PMS log for chats
